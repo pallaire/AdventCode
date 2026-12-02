@@ -6,6 +6,7 @@
 
 #include "pchrono.h"
 #include "pfile.h"
+#include "pmap.h"
 #include "ptypes.h"
 #include "putils.h"
 

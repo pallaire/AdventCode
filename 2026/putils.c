@@ -16,3 +16,14 @@ u32 howManyDigits(u64 number) {
     return 1;
 }
 
+// FNV-1a hash function
+u64 hash64(const void* data, u64 len) {
+    const u8* p = data;
+    u64 hash = 14695981039346656037ULL;
+
+    for (u64 i = 0; i < len; ++i) {
+        hash ^= p[i];
+        hash *= 1099511628211ULL;
+    }
+    return hash;
+}

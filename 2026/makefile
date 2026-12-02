@@ -15,7 +15,7 @@ DAY_SRC := day$(DAY).c
 # ---- Common sources compiled/linked alongside the day file ----
 # Space-separated list; add more as needed.
 # COMMON_SRCS := p2dmap.cpp pchrono.cpp pfile.cpp putils.cpp
-COMMON_SRCS := pchrono.c pfile.c putils.c
+COMMON_SRCS := pchrono.c pfile.c pmap.c putils.c
 
 BUILD_DIR := build
 SRCS   := $(DAY_SRC) $(COMMON_SRCS)
