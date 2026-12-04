@@ -21,105 +21,78 @@ int main(int /*argc*/, char** /*argv*/) {
 
     // the map is square
     h = w; 
-    for(i32 y = 0; y < h-1; y++){
-        for(i32 x = 0; x < w-1; x++) {
+
+    u16* trees = calloc(w*h, sizeof(u16));
+    u16 count = 0;
+
+    for(i32 y = 0; y < h; y++){
+        for(i32 x = 0; x < w; x++) {
             const char c = pfile->data[(y*(w+1))+x];
             if(c == '#') {
-                char* ptree = pfile->data + ((y*(w+1))+x);
-
-                // Straight
-                i32 maxdx = w-x-1;
-                i32 maxdy = h-y-1;
-                i32 delta = min(maxdx, maxdy);
-                for(i32 d = 1; d <= delta; d++) {
-                    // fast right
-                    if(*(ptree+d) != '#') {
-                        continue;
-                    }
-
-                    // below right
-                    if(pfile->data[((y+d)*(w+1)) + (x+d)] != '#') {
-                        continue;
-                    }
-
-                    // below
-                    if(pfile->data[((y+d)*(w+1)) + x] != '#') {
-                        continue;
-                    }
-    
-                    res1++;
-                    res2++;
-                }
-
-
-                // Rotated up --- always from left to right
-                bool working = true;
-                bool outofbound = false;
-                i32 dx = 1; 
-                i32 dy = 1;
-                while(working) {
-                    i32 p1x = x + dx;
-                    i32 p1y = y - dy;
-
-                    if(p1y < 0) {
-                        working = false;
-                        break;
-                    }
-
-                    if(p1x >= w || outofbound) {
-                        dy++;
-                        dx = 1;
-                        outofbound = false;
-                        continue;
-                    } 
-
-                    if(pfile->data[(p1y*(w+1)) + p1x] != '#') {
-                        dx++;
-                        continue;
-                    }
-
-
-                    i32 p2x = p1x + dy;
-                    i32 p2y = p1y + dx;
-
-                    if(p2x >= w || p2y >= h) {
-                        // out of bound ... stop increasing dx
-                        outofbound = true;
-                        continue;
-                    }
-
-                    i32 p3x = p2x - dx;
-                    i32 p3y = p2y + dy;
-
-                    if(p3x < 0 || p3y >= h) {
-                        // out of bound ... stop increasing dx
-                        outofbound = true;
-                        continue;
-                    }
-                    
-
-                    if(pfile->data[(p2y*(w+1)) + p2x] != '#') {
-                        dx++;
-                        continue;
-                    }
-
-                    if(pfile->data[(p3y*(w+1)) + p3x] != '#') {
-                        dx++;
-                        continue;
-                    }
-
-                    res2++;
-                    dx++;
-                }
+                trees[count++] = (y<<8)|x;
             }
         }
     }
 
+    for(int s = 0; s < count-1; s++) {
+        // take the first corner of a square
+        u16 c1 = trees[s];
+        u8 c1x = c1 & 0xff;
+        u8 c1y = (c1>>8) & 0xff;
+
+        for(int n = s+1; n < count; n++){
+            u16 c2 = trees[n];
+            u8 c2x = c2 & 0xff;
+            u8 c2y = (c2>>8) & 0xff;
+
+            // search from left to right
+            if(c2x < c1x) {
+                continue;
+            }
+        
+            u8 dx = c2x - c1x;
+            u8 dy = c2y - c1y;
+
+            i32 c3x = c2x - dy;
+            i32 c3y = c2y + dx;
+
+            if(c3y >= h) {
+                continue;
+            }
+
+            i32 c4x = c3x - dx;
+            i32 c4y = c3y - dy;
+
+            if(c4x < 0) {
+                break;
+            }
+
+            if(pfile->data[(c3y*(w+1)) + c3x] != '#') {
+                continue;
+            }
+
+            if(pfile->data[(c4y*(w+1)) + c4x] != '#') {
+                continue;
+            }
+
+            if(dx==0 || dy==0) {
+                //straight square
+                //count only in a single direction
+                if(c1x<c3x && c1y<c3y) {
+                    res1++;
+                    res2++;
+                }
+            } else {
+                res2++;
+            }
+        }
+    }
 
     pchronoPrint(pchronoGetMicroSeconds()-start, "Total");
     printf("problem 1 : %ld\n", res1);
     printf("problem 2 : %ld\n", res2);
 
+    free(trees);
     pfileFree(pfile);
   }
 
