@@ -47,10 +47,6 @@ int main(int /*argc*/, char** /*argv*/) {
                     work += c - '0';
                 }
                 
-                if(source == 25 || work == 25) {
-                    printf(".");                                                                                                         printf(".");
-                }
-
                 bool found = false;
                 count = mapping[source*5];
                 for(u16 t = 0; t < count; t++) {
@@ -86,15 +82,6 @@ int main(int /*argc*/, char** /*argv*/) {
             }
         }
 
-        for(int y = 0; y < 26; y++) {
-            u16 count = mapping[y*5];
-            printf("% 3d  %d  - ", y, count);
-            for(int x = 1; x <= count; x++) {
-                printf("%d, ", mapping[(y*5)+x]);
-            }
-            printf("\n");
-        }
-
         // Find a corner
         u16 c1 = 0;
         for(int i = 0; i < 2048; i ++) {
@@ -103,46 +90,8 @@ int main(int /*argc*/, char** /*argv*/) {
                 c1 = i;
                 break;
             }
-            // printf("%d  : ", count);
-            // for(int j = 0; j < count; j++) {
-            //     printf("%d, ", mapping[(i*5)+j+1]);
-            // }
-            // printf("\n");
         }
 
-        // Follow both side of the corner by jumping only to 3 connections nodes
-        // until the next corner; 
-        u16 prev = c1;
-        u16 current = c1; //mapping[(c1*5)+1];
-        u16 steps = 0;
-        bool found = false;
-
-        while(!found) {    
-            for(u16 s = 1; s <= 3; s++) {
-                u16 dest = mapping[(current*5) + s];
-                u16 destCount = mapping[(dest*5)];
-
-                if(dest == prev) {
-                    continue;
-                }
-
-                if(destCount == 2) {
-                    steps++;
-                    current = dest;
-                    found = true;
-                    break;
-                } else if(destCount == 3) {
-                    steps++;
-                    prev = current;
-                    current = dest;
-                    break;
-                }
-            }
-        }
-
-        steps++; // we made X steps, so +1 for the number of elements
-
-        printf("Square Side lenght: %d\n", steps);
 
 // 01--02--03--04--05
 // |   |   |   |   |
@@ -155,17 +104,27 @@ int main(int /*argc*/, char** /*argv*/) {
 // 21--22--23--24--25
 
 
-// Now we need to stop in diagonal for (steps/2)+1
+        // Now we need to stop in diagonal for (steps/2)+1
+        u16 diagonal[50] = {0};
+        u16 dcount = 0;
         u16 prev1 = c1; 
         u16 prev2 = c1;
-        u16 dstep = 0;
-        current  = c1;
 
-        for(u16 ds = 0; ds < steps/2; ds++) {
+        u16 current  = c1;
+        diagonal[0] = c1;
+        dcount = 1;
+
+        //for(u16 ds = 0; ds < steps/2; ds++) {
+        while(true) {
             u16 currentCount = mapping[(current*5)];
             u16 dest1; 
             u16 dest2;
             u16 destFound = 0; 
+
+            if(current!=c1 && currentCount == 2) {
+                // done found the other corner
+                break;
+            }
 
             // Check all the connections of the current node
             for(u16 c = 1; c <= currentCount; c++) {
@@ -183,6 +142,7 @@ int main(int /*argc*/, char** /*argv*/) {
                     // second direction found
                     dest2 = work;
                     current = findCommonExceptCurrent(&mapping[dest1*5], &mapping[dest2*5], current);
+                    diagonal[dcount++] = current;
 
                     prev1 = dest1;
                     prev2 = dest2;
@@ -191,9 +151,7 @@ int main(int /*argc*/, char** /*argv*/) {
             }
         }
 
-        res1 = current;
-
-
+        res1 = diagonal[dcount/2];
 
 
         pchronoPrint(pchronoGetMicroSeconds() - start, "Total");
