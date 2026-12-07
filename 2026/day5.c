@@ -32,17 +32,48 @@ static inline u64 replaceInt(u64 val, u64 search, u64 replace) {
     return dest;
 }
 
-static inline u64 computeCommand(u64 val, char operator, u32 num1, u32 num2) {
-    switch(operator) {
-        case '*':   return val * num1;
-        case '/':   return val / num1;
-        case 'a':   return (val == 0) ? num1 : (val * 10) + num1;
-        case 'b':   return val / 10;
-        case 'o':   return oct(val);
-        case 'r':   return replaceInt(val, num1, num2);
-        default:
-            printf("ERROR computeCommand invalid %c\n", operator);
-            return 0;
+char operators[16];
+u32 firstnums[16] = {0};
+u32 secondnums[16] = {0};
+u32 buttonsCount = 0;
+u8 set[10000] = {0};
+u64 setCount = 0;
+
+
+static inline void computeCommands(u64 val, u32 depth, u32 maxdepth) {
+    u64 stage[16] = {0};
+    u64 res = 0;
+    u64 newInSet = 0;
+
+    for(u32 b = 0; b < buttonsCount; b++) {
+        switch(operators[b]) {
+            case '*':   res = val * firstnums[b]; break;
+            case '/':   res = val / firstnums[b]; break;
+            case 'a':   res = (val == 0) ? firstnums[b] : (val * 10) + firstnums[b]; break;
+            case 'b':   res = val / 10; break;
+            case 'o':   res = oct(val); break;
+            case 'r':   res = replaceInt(val, firstnums[b], secondnums[b]); break;
+        }
+
+        if(res >= 10000) {
+            res = 0;
+        }
+
+        if(set[res] == 0) {
+            setCount++;
+            set[res] = 1;
+            newInSet++;
+        }
+        stage[b] = res;
+    }
+
+    // Go the the next level only if we added something here
+    if(newInSet > 0) {
+        if(depth != maxdepth) {
+            for(u32 b = 0; b < buttonsCount; b++) {
+                computeCommands(stage[b], depth+1, maxdepth);
+            }
+        }
     }
 }
 
@@ -59,10 +90,6 @@ int main(int /*argc*/, char** /*argv*/) {
 
         char* data = pfile->data; // for cleaner code
 
-        char operators[16];
-        u32 firstnums[16] = {0};
-        u32 secondnums[16] = {0};
-        u32 count = 0;
 
         // create an array of all the commands
         while(pos < pfile->size) {
@@ -72,59 +99,46 @@ int main(int /*argc*/, char** /*argv*/) {
                 pos++;
                 continue;
             } else if(c == '*' || c == '/') {
-                operators[count] = c;
-                firstnums[count] = data[pos+1] - '0';
-                count++;
+                operators[buttonsCount] = c;
+                firstnums[buttonsCount] = data[pos+1] - '0';
+                buttonsCount++;
                 pos += 4;
             } else if(c == 'o') {
-                operators[count++] = c;
+                operators[buttonsCount++] = c;
                 pos += 5;
             } else if(c == 'b') {
-                operators[count++] = c;
+                operators[buttonsCount++] = c;
                 pos += 6;
             } else {
                 // we have a number
-                firstnums[count] = data[pos] - '0';
+                firstnums[buttonsCount] = data[pos] - '0';
                 if(data[pos+1] == '-') {
-                    operators[count] = 'r';
-                    secondnums[count] = data[pos+3] - '0';
+                    operators[buttonsCount] = 'r';
+                    secondnums[buttonsCount] = data[pos+3] - '0';
                     pos += 6;
                 } else {
-                    operators[count] = 'a';
+                    operators[buttonsCount] = 'a';
                     pos += 3;
                 }
-                count++;
+                buttonsCount++;
             }
         }
 
-        u64 resx, resy, resz; 
-        u64 setsize = 10000;
-        u8 set[10000] = {0};
-
-        for(u32 x = 0; x < count; x++) {
-            resx = computeCommand(0, operators[x], firstnums[x], secondnums[x]);  
-            if(resx == 0) {
-                continue;
-            }
-            set[resx] = 1;  
-
-            for(u32 y = 0; y < count; y++) {
-                resy = computeCommand(resx, operators[y], firstnums[y], secondnums[y]);    
-                if(resy == 0) {
-                    continue;
-                }
-                set[resy] = 1;  
-
-                for(u32 z = 0; z < count; z++) {
-                    resz = computeCommand(resy, operators[z], firstnums[z], secondnums[z]);    
-                    set[resz] = 1;  
-                }
-            }
-        }
-
-        for(u32 s = 0; s < setsize; s++) {
+        computeCommands(0, 1, 3);
+        for(u32 s = 0; s < 10000; s++) {
             if(set[s] == 1) {
                 res1 += s;
+            }
+        }
+
+        // Reset the set.
+        memset(set, 0, sizeof(set));
+        setCount = 0;
+
+        computeCommands(0, 1, 1000000);
+        for(u32 s = 0; s < 10000; s++) {
+            if(set[s] == 1) {
+                res2 += s;
             }
         }
 
