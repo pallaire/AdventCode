@@ -1,5 +1,4 @@
-#include <string.h>
-#include "pmap.h"
+#include "plib.h"
 
 PMap* pmapAlloc() {
   PMap* pmap = (PMap*)calloc(1, sizeof(PMap));
@@ -118,7 +117,7 @@ bool pmapContains(PMap* pmap, const char* key) {
 void pmapDebugPrint(PMap* pmap) {
     for(u32 h = 0; h < PMAP_HASH_LENGTH; h++) {
         for(u32 p = 0; p < pmap->mapCountPerHash[h]; p++) {
-            printf("'%s':%ld   ", pmap->map[h][p].key, pmap->map[h][p].value);
+            printf("'%s':%lld   ", pmap->map[h][p].key, pmap->map[h][p].value);
         }
     }
     printf("\n");

@@ -10,5 +10,5 @@ u64 pchronoGetMicroSeconds() {
 }
 
 void pchronoPrint(u64 ts, const char* label) {
-	printf("Chrono : %s : Total runtime : %0.6fs      ( %0.3fms )      ( %ldμs )\n", label, ts/1000000.0f, ts/1000.0f, ts);
+	printf("Chrono : %s : Total runtime : %0.6fs      ( %0.3fms )      ( %lldμs )\n", label, ts/1000000.0f, ts/1000.0f, ts);
 }

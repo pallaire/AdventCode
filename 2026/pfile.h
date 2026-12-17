@@ -1,7 +1,7 @@
 #ifndef __PFILE__
 #define __PFILE__
 
-#include "plib.h"
+#include "ptypes.h"
 
 typedef struct {
   u32 size;

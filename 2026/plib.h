@@ -3,7 +3,9 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
+#include "p2dmap.h"
 #include "pchrono.h"
 #include "pfile.h"
 #include "pmap.h"

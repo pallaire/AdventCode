@@ -1,7 +1,7 @@
 #ifndef __PMAP__
 #define __PMAP__
 
-#include "plib.h"
+#include "ptypes.h"
 
 #define PMAP_HASH_LENGTH    256
 #define PMAP_KEY_LENGTH     32
