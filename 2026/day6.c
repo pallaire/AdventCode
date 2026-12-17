@@ -273,7 +273,7 @@ int main(int /*argc*/, char** /*argv*/) {
 
 
         pchronoPrint(pchronoGetMicroSeconds() - start, "Total");
-        printf("problem 1 : %ld\n", res1);
+        printf("problem 1 : %lld\n", res1);
         //printf("problem 2 : %ld\n", res2);
 
         pfileFree(pfile);

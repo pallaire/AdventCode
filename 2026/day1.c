@@ -86,8 +86,8 @@ int main(int /*argc*/, char** /*argv*/) {
     u64 res2 = minIDs[0] * minIDs[1] * minIDs[2];
 
     pchronoPrint(pchronoGetMicroSeconds()-start, "Total");
-    printf("problem 1 : %ld\n", res1);
-    printf("problem 2 : %ld\n", res2);
+    printf("problem 1 : %lld\n", res1);
+    printf("problem 2 : %lld\n", res2);
   }
 
   pfileFree(pfile);
